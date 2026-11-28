@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local configuration
+.env
+
+# Runtime data
+*.db
+*.db-*
+last_id.txt
+
+# Telegram session credentials
+*.session
+*.session-journal
