@@ -4,7 +4,7 @@ import os
 import sqlite3
 
 from aiogram import Bot, Dispatcher, F
-from aiogram.filters import Command, CommandObject, CommandStart
+from aiogram.filters import CommandStart
 from aiogram.types import Message
 from dotenv import load_dotenv
 
@@ -42,14 +42,14 @@ async def index_post(m: Message):
 
 @dp.message(CommandStart())
 async def start(m: Message):
-    await m.answer("Send /search <name> to get a file, e.g. /search vale")
+    await m.answer("Send a file name to search, e.g. vale")
 
 
-@dp.message(Command("search"))
-async def search(m: Message, command: CommandObject):
-    q = (command.args or "").strip().lower()
+@dp.message(F.text & ~F.text.startswith("/"))
+async def search(m: Message):
+    q = (m.text or "").strip().lower()
     if not q:
-        return await m.answer("Usage: /search <name>")
+        return
 
     rows = db.execute(
         "SELECT message_id FROM posts WHERE name LIKE ? LIMIT 5", (f"%{q}%",)

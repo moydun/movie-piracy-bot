@@ -1,18 +1,17 @@
 # Telegram Channel Search Bot
 
 A bot that finds files in a private Telegram channel by name. A user sends
-`/search vale` and the bot sends back the post with `vale.jpg`.
+`vale` and the bot sends back the matching post.
 
 ## How it works
 
-1. The bot is an admin of your channel and receives every new post.
-2. For each post it saves the file name (or caption) and the message ID
-   in a local SQLite database (`posts.db`).
-3. On `/search <name>` it looks the name up and copies the matching
-   post(s) to the user.
-
-Telegram bots cannot read channel history, so only posts made **after**
-the bot has been added are indexed.
+1. The bot is an admin of the destination channel and indexes new posts.
+2. The Telethon account running `copier.py` scans the destination channel's
+  existing history at startup and adds file names (or captions) and message
+  IDs to the same SQLite database (`posts.db`). This lets a replacement bot
+  search older files even though bots cannot read channel history.
+3. When a user sends a name, the bot searches the index and copies up to five
+  matching posts to the user.
 
 ## Setup
 
@@ -57,20 +56,21 @@ the bot has been added are indexed.
 - Upload files to the source channel as **File (document)**, not as Photo.
   Photos lose their file name, so `vale.jpg` cannot be found unless it is
   included in the caption.
-- In a chat with the bot, send:
+- In a chat with the bot, send the file name or part of it directly:
 
   ```text
-  /search vale
+  vale
   ```
 
   Search is partial and case-insensitive, and returns up to five matches.
 
 ## Notes
 
-- Keep the bot running while you upload. Telegram may drop missed updates
-  if it is offline for too long.
-- Do not delete `posts.db`; it records which file name belongs to each
-  Telegram message.
+- Keep both processes running while you upload. `copier.py` backfills the
+  destination channel on startup, so it can repopulate the index after a bot
+  replacement as long as it uses the same `DATABASE_PATH`.
+- The Telethon account must be able to access the destination channel for
+  history backfill. Do not delete `posts.db` unless a full re-index is wanted.
 - The `.env.example` file contains placeholders only.
 - Restricting forwarding or saving content in Telegram may prevent copies
   from being delivered.
